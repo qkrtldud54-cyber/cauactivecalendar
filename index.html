@@ -48,7 +48,7 @@
           <h1 class="text-base font-bold text-slate-800 tracking-tight">중앙대 310관 주간 캘린더</h1>
           <span id="header-year-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-200 font-semibold">실시간 캘린더</span>
         </div>
-        <p class="text-xs text-slate-500">iCloud 캘린더 초고속 병렬 연동 & 밥집·카페 동선 매처</p>
+        <p class="text-xs text-slate-500">iCloud 연동 · 일정/체크리스트 관리 · 밥집·카페 매처</p>
       </div>
     </div>
 
@@ -61,6 +61,11 @@
         <button onclick="changeWeek(1)" class="px-2 py-1 hover:bg-white rounded transition" title="다음 주">▶</button>
         <button onclick="resetToCurrentWeek()" class="px-2 py-1 hover:bg-white rounded text-[11px] text-blue-600 font-bold transition ml-1">오늘</button>
       </div>
+
+      <!-- Add Custom Event Button -->
+      <button onclick="openEventModal()" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold transition shadow-2xs">
+        <span>+ 일정 추가</span>
+      </button>
 
       <!-- Weather Toggle -->
       <button id="weather-btn" onclick="toggleWeather()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-600 transition shadow-xs">
@@ -96,9 +101,9 @@
         <div class="flex items-center gap-2">
           <span class="text-xs font-bold text-slate-800">월~일 7일 주간 캘린더</span>
           <span class="text-xs text-slate-300">|</span>
-          <span class="text-xs text-slate-500">요일 열을 클릭하면 해당 날의 가용 공강 시간과 밥집·카페가 계산됩니다.</span>
+          <span class="text-xs text-slate-500">빈 칸 더블클릭 시 일정 추가 · 직접 추가한 일정 클릭 시 삭제</span>
         </div>
-        <div class="flex items-center gap-3 text-xs">
+        <div class="flex flex-wrap items-center gap-3 text-xs">
           <div class="flex items-center gap-1.5">
             <span class="w-2.5 h-2.5 rounded bg-pastel-blue border border-blue-200"></span>
             <span class="text-slate-600 font-medium">310관 강의</span>
@@ -108,8 +113,12 @@
             <span class="text-slate-600 font-medium">iCloud 일정</span>
           </div>
           <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded bg-pastel-purple border border-purple-200"></span>
+            <span class="text-slate-600 font-medium">내 추가 일정</span>
+          </div>
+          <div class="flex items-center gap-1.5">
             <span class="w-2.5 h-2.5 rounded bg-pastel-green border border-green-200"></span>
-            <span class="text-slate-600 font-medium">식사·휴식 공강</span>
+            <span class="text-slate-600 font-medium">가용 공강</span>
           </div>
         </div>
       </div>
@@ -122,8 +131,8 @@
             <!-- Rendered by JS -->
           </div>
 
-          <!-- Calendar Body (09:00 ~ 20:00) -->
-          <div class="grid grid-cols-8 relative min-h-[620px] divide-x divide-slate-100" id="calendar-body">
+          <!-- Calendar Body (09:00 ~ 21:00) -->
+          <div class="grid grid-cols-8 relative min-h-[640px] divide-x divide-slate-100" id="calendar-body">
             <!-- Col 0: Hours -->
             <div class="flex flex-col text-[11px] text-slate-400 font-mono py-1 justify-between text-center select-none pr-1">
               <div>09:00</div>
@@ -137,16 +146,17 @@
               <div>17:00</div>
               <div>18:00</div>
               <div>19:00</div>
+              <div>20:00</div>
             </div>
 
             <!-- Day Columns: 0(월) ~ 6(일) -->
-            <div id="col-day-0" class="relative p-1 bg-slate-50/30"></div>
-            <div id="col-day-1" class="relative p-1 bg-slate-50/30"></div>
-            <div id="col-day-2" class="relative p-1 bg-slate-50/30"></div>
-            <div id="col-day-3" class="relative p-1 bg-slate-50/30"></div>
-            <div id="col-day-4" class="relative p-1 bg-slate-50/30"></div>
-            <div id="col-day-5" class="relative p-1 bg-slate-50/20"></div>
-            <div id="col-day-6" class="relative p-1 bg-slate-50/20"></div>
+            <div id="col-day-0" class="relative p-1 bg-slate-50/30" ondblclick="openEventModalForDay(0)"></div>
+            <div id="col-day-1" class="relative p-1 bg-slate-50/30" ondblclick="openEventModalForDay(1)"></div>
+            <div id="col-day-2" class="relative p-1 bg-slate-50/30" ondblclick="openEventModalForDay(2)"></div>
+            <div id="col-day-3" class="relative p-1 bg-slate-50/30" ondblclick="openEventModalForDay(3)"></div>
+            <div id="col-day-4" class="relative p-1 bg-slate-50/30" ondblclick="openEventModalForDay(4)"></div>
+            <div id="col-day-5" class="relative p-1 bg-slate-50/20" ondblclick="openEventModalForDay(5)"></div>
+            <div id="col-day-6" class="relative p-1 bg-slate-50/20" ondblclick="openEventModalForDay(6)"></div>
           </div>
         </div>
       </div>
@@ -168,11 +178,36 @@
       </div>
     </section>
 
-    <!-- Right: Places Matcher (Food & Cafe Tabs) (4 cols) -->
+    <!-- Right: Daily Checklist & Places Matcher (4 cols) -->
     <section class="xl:col-span-4 flex flex-col gap-4">
 
-      <!-- Place Recommender Panel -->
+      <!-- Daily Checklist (Apple Reminders Style) -->
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex flex-col gap-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-pastel-orange text-pastel-orangeText flex items-center justify-center text-xs font-bold">✓</span>
+            <div>
+              <h2 class="font-bold text-sm text-slate-800">날짜별 체크리스트</h2>
+              <p id="todo-date-sub" class="text-[11px] text-slate-400">선택된 날짜의 할 일</p>
+            </div>
+          </div>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600" id="todo-count">0/0 완료</span>
+        </div>
+
+        <!-- Todo Input -->
+        <div class="flex gap-2">
+          <input type="text" id="todo-input" placeholder="이 날짜의 할 일 또는 과제 추가..." class="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-400 transition" onkeypress="if(event.key==='Enter') addTodo()">
+          <button onclick="addTodo()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition shrink-0">추가</button>
+        </div>
+
+        <!-- Todo List -->
+        <div id="todo-list" class="flex flex-col gap-1.5 max-h-[160px] overflow-y-auto custom-scrollbar pr-1">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Place Recommender Panel -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex flex-col gap-3 flex-1">
         
         <!-- Category Segmented Control & Add Button -->
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -196,12 +231,55 @@
         </div>
 
         <!-- Places Cards List -->
-        <div id="places-container" class="flex flex-col gap-2.5 max-h-[600px] overflow-y-auto custom-scrollbar pr-1">
+        <div id="places-container" class="flex flex-col gap-2.5 max-h-[420px] overflow-y-auto custom-scrollbar pr-1">
           <!-- Rendered by JS -->
         </div>
       </div>
     </section>
   </main>
+
+  <!-- Add Custom Calendar Event Modal -->
+  <div id="event-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 w-full max-w-md rounded-2xl shadow-xl p-5 flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-slate-800 text-sm">📅 새 캘린더 일정 추가</h3>
+        <button onclick="closeEventModal()" class="text-slate-400 hover:text-slate-600 text-base">✕</button>
+      </div>
+
+      <div class="flex flex-col gap-3 text-xs">
+        <div>
+          <label class="block text-slate-700 font-semibold mb-1">일정 제목</label>
+          <input type="text" id="ev-title" placeholder="예: 조직행동론 팀플 회의, 도서관 자습" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-800 focus:outline-none focus:border-purple-400" />
+        </div>
+
+        <div>
+          <label class="block text-slate-700 font-semibold mb-1">날짜 선택</label>
+          <input type="date" id="ev-date" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-slate-800 font-mono focus:outline-none focus:border-purple-400" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-700 font-semibold mb-1">시작 시간</label>
+            <input type="time" id="ev-start" value="12:00" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-slate-800 font-mono focus:outline-none focus:border-purple-400" />
+          </div>
+          <div>
+            <label class="block text-slate-700 font-semibold mb-1">종료 시간</label>
+            <input type="time" id="ev-end" value="13:30" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-slate-800 font-mono focus:outline-none focus:border-purple-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-700 font-semibold mb-1">장소 / 메모 (선택)</label>
+          <input type="text" id="ev-room" placeholder="예: 310관 스터디룸, 중앙도서관" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-800 focus:outline-none focus:border-purple-400" />
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex justify-end gap-2 text-xs">
+        <button onclick="closeEventModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 font-medium">취소</button>
+        <button onclick="saveCustomEvent()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold">일정 등록</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Edit/Add Place Modal -->
   <div id="place-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
@@ -260,7 +338,7 @@
         </div>
 
         <div>
-          <label class="block text-slate-700 font-semibold mb-1">특이사항 & 웨이팅 규칙 (계속 수정 가능)</label>
+          <label class="block text-slate-700 font-semibold mb-1">특이사항 & 웨이팅 규칙</label>
           <textarea id="modal-rule" rows="2" placeholder="예: 12:10 넘으면 웨이팅 15분 / 비오면 불가 등" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-slate-800 focus:outline-none focus:border-blue-400"></textarea>
         </div>
 
@@ -368,6 +446,8 @@
     let weekOffset = 0;
 
     let placesDB = JSON.parse(localStorage.getItem('cau_places_db')) || DEFAULT_PLACES;
+    let customEvents = JSON.parse(localStorage.getItem('cau_custom_events')) || [];
+    let dailyTodos = JSON.parse(localStorage.getItem('cau_daily_todos')) || {};
     let currentCategory = 'food';
     let isColdWeather = false;
     let icloudEvents = JSON.parse(localStorage.getItem('cau_icloud_cache')) || [];
@@ -378,11 +458,21 @@
     // Init
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('webcal-input').value = localStorage.getItem('cau_webcal_url') || DEFAULT_WEBCAL;
+      
+      // 오늘 날짜에 기본 샘플 할 일이 비어있으면 1개 세팅
+      const todayKey = formatDateKey(new Date());
+      if (!dailyTodos[todayKey]) {
+        dailyTodos[todayKey] = [
+          { id: 101, text: "전공 강의 복습 및 과제 마감일 확인", done: false }
+        ];
+        saveTodos();
+      }
+
       renderCalendarHeader();
       renderWeeklyGrid();
+      renderDailyTodos();
       renderPlacesList();
       
-      // 캐시가 있으면 먼저 즉시 띄우고 백그라운드에서 최신화
       if (icloudEvents.length > 0) {
         updateSyncBadge('cached', `캐시 로드됨 (${icloudEvents.length}건) · 갱신 중...`);
       }
@@ -414,6 +504,7 @@
       weekOffset += delta;
       renderCalendarHeader();
       renderWeeklyGrid();
+      renderDailyTodos();
       renderPlacesList();
     }
 
@@ -424,6 +515,7 @@
       currentDayIndex = d === 0 ? 6 : d - 1;
       renderCalendarHeader();
       renderWeeklyGrid();
+      renderDailyTodos();
       renderPlacesList();
     }
 
@@ -468,14 +560,15 @@
       currentDayIndex = idx;
       renderCalendarHeader();
       renderWeeklyGrid();
+      renderDailyTodos();
       renderPlacesList();
     }
 
-    // Weekly Grid Rendering (09:00 ~ 20:00 -> 11 hours)
+    // Weekly Grid Rendering (09:00 ~ 21:00 -> 12 hours)
     function renderWeeklyGrid() {
       const dates = getWeekDates(weekOffset);
       const baseHour = 9;
-      const totalHours = 11; // 09:00 ~ 20:00
+      const totalHours = 12; // 09:00 ~ 21:00
 
       for (let dayIdx = 0; dayIdx < 7; dayIdx++) {
         const col = document.getElementById(`col-day-${dayIdx}`);
@@ -487,14 +580,20 @@
         const dateKey = formatDateKey(dates[dayIdx]);
         const events = [...(FIXED_COURSES[dayIdx] || [])];
 
-        // Match iCloud events for this exact date or recurring weekday
+        // iCloud events
         icloudEvents.forEach(ev => {
           if (ev.dateStr === dateKey || (ev.byDays && ev.byDays.includes(dayIdx))) {
             events.push(ev);
           }
         });
 
-        // Sort events chronologically
+        // Custom user events
+        customEvents.forEach(ev => {
+          if (ev.dateStr === dateKey) {
+            events.push(ev);
+          }
+        });
+
         events.sort((a, b) => timeToMins(a.start) - timeToMins(b.start));
 
         events.forEach(ev => {
@@ -506,25 +605,34 @@
           const heightPercent = ((endMins - startMins) / (totalHours * 60)) * 100;
 
           const isICloud = ev.color === 'amber';
+          const isCustom = ev.color === 'purple';
+
+          let styleClass = 'bg-pastel-blue border-blue-200 text-pastel-blueText';
+          if (isICloud) styleClass = 'bg-pastel-orange border-orange-200 text-pastel-orangeText z-10';
+          if (isCustom) styleClass = 'bg-pastel-purple border-purple-200 text-pastel-purpleText z-20';
+
           const card = document.createElement('div');
-          card.className = `absolute left-1 right-1 rounded-xl p-1.5 text-left shadow-2xs border transition cursor-pointer hover:shadow-md overflow-hidden ${
-            isICloud 
-              ? 'bg-pastel-orange border-orange-200 text-pastel-orangeText z-10' 
-              : 'bg-pastel-blue border-blue-200 text-pastel-blueText'
-          }`;
+          card.className = `absolute left-1 right-1 rounded-xl p-1.5 text-left shadow-2xs border transition cursor-pointer hover:shadow-md overflow-hidden ${styleClass}`;
           card.style.top = `${topPercent}%`;
-          card.style.height = `${Math.max(heightPercent, 6.5)}%`;
-          card.title = `${ev.name} (${ev.start}~${ev.end}) ${ev.room || ''}`;
+          card.style.height = `${Math.max(heightPercent, 6)}%`;
+          card.title = isCustom ? `클릭하여 '${ev.name}' 삭제` : `${ev.name} (${ev.start}~${ev.end})`;
+
+          if (isCustom) {
+            card.onclick = (e) => {
+              e.stopPropagation();
+              deleteCustomEvent(ev.id, ev.name);
+            };
+          }
 
           card.innerHTML = `
             <div class="font-bold text-[10.5px] leading-tight truncate">${ev.name}</div>
-            <div class="text-[9.5px] opacity-80 truncate">${ev.room || 'iCloud'}</div>
+            <div class="text-[9.5px] opacity-80 truncate">${ev.room || (isICloud ? 'iCloud' : '일정')}</div>
             <div class="text-[9px] font-mono opacity-75">${ev.start}~${ev.end}</div>
           `;
           col.appendChild(card);
         });
 
-        // Detect Lunch Gap (11:30 ~ 14:30 window) & render green block
+        // Detect Lunch Gap & render green block
         const gap = detectDayLunchGap(events);
         if (gap && gap.mins >= 35) {
           const gTop = ((timeToMins(gap.start) - baseHour * 60) / (totalHours * 60)) * 100;
@@ -532,7 +640,7 @@
           const gCard = document.createElement('div');
           gCard.className = "absolute left-1 right-1 rounded-xl p-1.5 text-left bg-pastel-green border border-green-200 text-pastel-greenText shadow-2xs cursor-pointer hover:bg-green-100/80 transition";
           gCard.style.top = `${gTop}%`;
-          gCard.style.height = `${Math.max(gHeight, 6.5)}%`;
+          gCard.style.height = `${Math.max(gHeight, 6)}%`;
           gCard.onclick = () => selectDay(dayIdx);
           gCard.innerHTML = `
             <div class="font-bold text-[10.5px] truncate">🍱 가용 공강</div>
@@ -543,11 +651,139 @@
       }
     }
 
-    // Dynamic Lunch Gap Calculator for any day
+    // Custom Event Modal & CRUD
+    function openEventModal() {
+      const dates = getWeekDates(weekOffset);
+      document.getElementById('ev-date').value = formatDateKey(dates[currentDayIndex]);
+      document.getElementById('ev-title').value = '';
+      document.getElementById('ev-room').value = '';
+      document.getElementById('event-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('ev-title').focus(), 50);
+    }
+
+    function openEventModalForDay(dayIdx) {
+      selectDay(dayIdx);
+      openEventModal();
+    }
+
+    function closeEventModal() {
+      document.getElementById('event-modal').classList.add('hidden');
+    }
+
+    function saveCustomEvent() {
+      const title = document.getElementById('ev-title').value.trim();
+      const dateStr = document.getElementById('ev-date').value;
+      const start = document.getElementById('ev-start').value;
+      const end = document.getElementById('ev-end').value;
+      const room = document.getElementById('ev-room').value.trim();
+
+      if (!title) return alert('일정 제목을 입력해주세요.');
+      if (!dateStr || !start || !end) return alert('날짜와 시간을 모두 선택해주세요.');
+      if (timeToMins(end) <= timeToMins(start)) return alert('종료 시간은 시작 시간보다 늦어야 합니다.');
+
+      customEvents.push({
+        id: 'cev_' + Date.now(),
+        name: title,
+        dateStr,
+        start,
+        end,
+        room: room || '개인 일정',
+        color: 'purple'
+      });
+
+      localStorage.setItem('cau_custom_events', JSON.stringify(customEvents));
+      closeEventModal();
+      renderWeeklyGrid();
+      renderPlacesList();
+    }
+
+    function deleteCustomEvent(id, name) {
+      if (confirm(`'${name}' 일정을 캘린더에서 삭제하시겠습니까?`)) {
+        customEvents = customEvents.filter(e => e.id !== id);
+        localStorage.setItem('cau_custom_events', JSON.stringify(customEvents));
+        renderWeeklyGrid();
+        renderPlacesList();
+      }
+    }
+
+    // Daily Checklist (To-Do) CRUD
+    function renderDailyTodos() {
+      const dates = getWeekDates(weekOffset);
+      const selDate = dates[currentDayIndex];
+      const dateKey = formatDateKey(selDate);
+
+      document.getElementById('todo-date-sub').innerText = `${selDate.getMonth()+1}월 ${selDate.getDate()}일 (${DAY_NAMES[currentDayIndex]}) 할 일 목록`;
+
+      const items = dailyTodos[dateKey] || [];
+      const doneCount = items.filter(t => t.done).length;
+      document.getElementById('todo-count').innerText = `${doneCount}/${items.length} 완료`;
+
+      const listEl = document.getElementById('todo-list');
+      listEl.innerHTML = '';
+
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-4 text-[11px] text-slate-400">등록된 체크리스트가 없습니다. 위 입력창에서 추가해보세요.</div>`;
+        return;
+      }
+
+      items.forEach(item => {
+        const row = document.createElement('div');
+        row.className = "flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 transition border border-transparent hover:border-slate-100";
+        row.innerHTML = `
+          <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleTodo(${item.id})" class="w-4 h-4 rounded text-blue-500 border-slate-300 focus:ring-0 shrink-0">
+            <span class="text-xs truncate ${item.done ? 'line-through text-slate-400' : 'text-slate-700 font-medium'}">${item.text}</span>
+          </label>
+          <button onclick="removeTodo(${item.id})" class="text-slate-300 hover:text-rose-500 text-xs px-1.5 shrink-0">✕</button>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    function addTodo() {
+      const input = document.getElementById('todo-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const dates = getWeekDates(weekOffset);
+      const dateKey = formatDateKey(dates[currentDayIndex]);
+      if (!dailyTodos[dateKey]) dailyTodos[dateKey] = [];
+
+      dailyTodos[dateKey].unshift({ id: Date.now(), text, done: false });
+      input.value = '';
+      saveTodos();
+      renderDailyTodos();
+    }
+
+    function toggleTodo(id) {
+      const dates = getWeekDates(weekOffset);
+      const dateKey = formatDateKey(dates[currentDayIndex]);
+      const item = (dailyTodos[dateKey] || []).find(t => t.id === id);
+      if (item) {
+        item.done = !item.done;
+        saveTodos();
+        renderDailyTodos();
+      }
+    }
+
+    function removeTodo(id) {
+      const dates = getWeekDates(weekOffset);
+      const dateKey = formatDateKey(dates[currentDayIndex]);
+      if (dailyTodos[dateKey]) {
+        dailyTodos[dateKey] = dailyTodos[dateKey].filter(t => t.id !== id);
+        saveTodos();
+        renderDailyTodos();
+      }
+    }
+
+    function saveTodos() {
+      localStorage.setItem('cau_daily_todos', JSON.stringify(dailyTodos));
+    }
+
+    // Dynamic Lunch Gap Calculator
     function detectDayLunchGap(dayEvents) {
-      // Check daytime window 11:30 (690) to 15:00 (900)
-      const winStart = 690;
-      const winEnd = 900;
+      const winStart = 690; // 11:30
+      const winEnd = 900;   // 15:00
       const busy = dayEvents
         .map(e => ({ s: timeToMins(e.start), e: timeToMins(e.end) }))
         .filter(b => b.e > winStart && b.s < winEnd)
@@ -578,7 +814,7 @@
       return bestGap;
     }
 
-    // Fast Parallel Race iCloud Sync (Promise.any)
+    // Fast Parallel Race iCloud Sync
     async function triggerICloudSync(isManual = false) {
       const urlInput = document.getElementById('webcal-input').value.trim() || DEFAULT_WEBCAL;
       const cleanHttps = urlInput.replace(/^webcal:\/\//i, 'https://');
@@ -609,7 +845,6 @@
       };
 
       try {
-        // 4개 프록시 동시 출발 -> 가장 먼저 성공한 1개 즉시 채택
         const fastestIcs = await Promise.any(proxies.map(p => fetchWithTimeout(p, 6500)));
         parseIcsData(fastestIcs);
         localStorage.setItem('cau_icloud_cache', JSON.stringify(icloudEvents));
@@ -628,7 +863,6 @@
 
     function parseIcsData(ics) {
       icloudEvents = [];
-      // Unfold multi-line ICS properties
       const unfolded = ics.replace(/\r?\n[ \t]/g, '');
       const lines = unfolded.split(/\r\n|\n|\r/);
       let inEvent = false, cur = {};
@@ -656,7 +890,6 @@
     }
 
     function buildEventFromIcs(raw) {
-      // Parse YYYYMMDD or YYYYMMDDTHHMMSSZ
       const s = raw.dtstart;
       if (!s || s.length < 8) return null;
 
@@ -745,6 +978,9 @@
         if (ev.dateStr === dateKey || (ev.byDays && ev.byDays.includes(currentDayIndex))) {
           dayEvents.push(ev);
         }
+      });
+      customEvents.forEach(ev => {
+        if (ev.dateStr === dateKey) dayEvents.push(ev);
       });
 
       const gap = detectDayLunchGap(dayEvents);
@@ -952,7 +1188,9 @@
     function copyToTodomate() {
       const dates = getWeekDates(weekOffset);
       const d = dates[currentDayIndex];
-      const text = `[중앙대 310관 동선 - ${d.getMonth()+1}/${d.getDate()}(${DAY_NAMES[currentDayIndex]})]\n• 점심 식사 (정문은 수업 20~25분 전 출발 복귀) #식사\n• 310관 강의실 복귀 및 교재 점검 #공부`;
+      const dateKey = formatDateKey(d);
+      const todos = (dailyTodos[dateKey] || []).map(t => `• ${t.text} #할일`).join('\n');
+      const text = `[중앙대 310관 일정 - ${d.getMonth()+1}/${d.getDate()}(${DAY_NAMES[currentDayIndex]})]\n• 점심 식사 (정문은 수업 20~25분 전 출발 복귀) #식사\n${todos || '• 310관 강의실 복귀 및 복습 #공부'}`;
       navigator.clipboard.writeText(text).then(() => alert('투두메이트 포맷으로 복사되었습니다!'));
     }
 
