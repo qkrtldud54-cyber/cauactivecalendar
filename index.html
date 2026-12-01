@@ -418,10 +418,12 @@
 
       document.getElementById('current-week-label').innerText = 
         `${dates[0].getFullYear()}년 ${dates[0].getMonth() + 1}월 ${dates[0].getDate()}일 ~ ${dates[6].getDate()}일`;
-
+      const today = new Date();
       dates.forEach((d, idx) => {
         const isSelected = idx === currentDayIndex;
-        const isToday = weekOffset === 0 && d.getDate() === 28;
+        const isToday = d.getFullYear() === today.getFullYear() &&
+                        d.getMonth() === today.getMonth() &&
+                        d.getDate() === today.getDate();
         const colHeader = document.createElement('div');
         colHeader.className = `cursor-pointer py-1.5 px-1 rounded-xl transition flex flex-col items-center ${
           isSelected ? 'bg-blue-50 text-blue-600 font-bold' : 'hover:bg-slate-100 text-slate-600'
