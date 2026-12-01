@@ -378,11 +378,9 @@
       renderPlacesList();
       triggerICloudSync();
     });
-
-    // Date & Week calculation
+// Date & Week calculation
     function getWeekDates(offset) {
-      // 2026-10-28 (Wednesday) 기준 이번주 월요일 찾기
-      const baseDate = new Date(2026, 9, 28); // 2026-10-28
+      const baseDate = new Date(); // 기기의 실제 오늘 날짜 자동 반영
       const currentDay = baseDate.getDay(); // 0(Sun) ~ 6(Sat)
       const diffToMon = (currentDay === 0 ? -6 : 1) - currentDay;
       
